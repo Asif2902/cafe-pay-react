@@ -44,7 +44,7 @@ export default function Header({ onOpenOwnerModal }) {
     return () => clearInterval(t)
   }, [refreshBalance, isConnected, chainId])
 
-  // Auto-switch to Arc Testnet when connected on the wrong chain
+  // Auto-switch to Arc Mainnet when connected on the wrong chain
   useEffect(() => {
     if (!isConnected || !chainId || chainId === arcTestnet.id) return
     let cancelled = false
@@ -87,7 +87,7 @@ export default function Header({ onOpenOwnerModal }) {
       await refreshBalance()
     } catch (err) {
       if (err?.message?.includes('User rejected') || err?.code === 4001) return
-      alert('Failed to switch network. Please switch to Arc Testnet in your wallet.')
+      alert('Failed to switch network. Please switch to Arc Mainnet in your wallet.')
     }
   }, [switchChainAsync, refreshBalance])
 
@@ -114,7 +114,7 @@ export default function Header({ onOpenOwnerModal }) {
               className="block text-[0.6rem] sm:text-[0.625rem] font-semibold tracking-[0.14em] uppercase"
               style={{ color: 'var(--color-brand-400)' }}
             >
-              Arc Testnet
+              Arc Mainnet
             </span>
           </div>
         </a>
@@ -225,7 +225,7 @@ export default function Header({ onOpenOwnerModal }) {
                           style={{ color: 'var(--color-warning)' }}
                         >
                           <AlertTriangle size={14} />
-                          {isSwitching ? 'Switching…' : 'Switch to Arc Testnet'}
+                          {isSwitching ? 'Switching…' : 'Switch to Arc Mainnet'}
                         </button>
                       )}
                       <button

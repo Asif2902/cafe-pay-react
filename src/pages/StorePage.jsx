@@ -12,9 +12,9 @@ import {
   getShopLogo, getShopTagline, isItemDeleted, isItemAvailable, fetchShopMeta,
 } from '../utils/storage'
 import {
-  CONTRACT_ADDRESS, USDC_ADDRESS, ABI_CAFEPAY, ABI_ERC20, arcTestnet,
+  CONTRACT_ADDRESS, ABI_CAFEPAY, arcTestnet,
 } from '../config/wagmi'
-import { getCafePayContract, getUsdcContract } from '../utils/rpc'
+import { getCafePayContract } from '../utils/rpc'
 import { useMetaVersion } from '../hooks/useShopMeta'
 import { useOrderTracker } from '../hooks/useOrders'
 import { createOrder, updateOrderPayment } from '../utils/orders'
@@ -147,7 +147,7 @@ function StorePage({ shopOwnerAddress, onBackToDirectory }) {
         try {
           await switchChainAsync({ chainId: arcTestnet.id })
         } catch {
-          setPlaceError('Please switch your wallet to Arc Testnet.')
+          setPlaceError('Please switch your wallet to Arc Mainnet.')
           return
         }
       }
@@ -177,33 +177,17 @@ function StorePage({ shopOwnerAddress, onBackToDirectory }) {
       setActiveOrderId(order.id)
       setCart([])
 
-      // 2. Approve USDC + settle on-chain for every unit ordered
+      // 2. Settle on-chain (CafePay mainnet charges 0 USDC — skip token approve)
       const cafe = getCafePayContract()
       const menu = menuData || await cafe.getShopMenu(cleanOwner)
-      const usdc = getUsdcContract()
 
-      // On-chain charge is the item's on-chain price per unit
-      let chargeTotal = 0n
       const linesOnChain = cart.map((l) => {
         const itemObj = menu.find((i) => Number(i.id) === Number(l.itemId))
         const unit = itemObj?.price != null
           ? BigInt(itemObj.price.toString())
           : ethers.parseUnits(l.unitPrice.toFixed(6), 6)
-        chargeTotal += unit * BigInt(l.qty)
         return { itemId: l.itemId, qty: l.qty, unit }
       })
-
-      const allowance = await usdc.allowance(userAddress, CONTRACT_ADDRESS)
-      if (allowance < chargeTotal) {
-        await writeContractAsync({
-          address: USDC_ADDRESS,
-          abi: ABI_ERC20,
-          functionName: 'approve',
-          args: [CONTRACT_ADDRESS, chargeTotal],
-          chainId: arcTestnet.id,
-        })
-        await new Promise((resolve) => setTimeout(resolve, 2500))
-      }
 
       let lastHash = null
       for (const line of linesOnChain) {

@@ -23,7 +23,7 @@ function Footer() {
                 CafePay
               </p>
               <p className="text-xs mt-0.5 max-w-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                On-chain cafe directory. Menu prices & payments in USDC on Arc Testnet.
+                On-chain cafe directory. Menu prices & payments in USDC on Arc Mainnet.
               </p>
             </div>
           </div>
@@ -34,7 +34,7 @@ function Footer() {
           >
             <span>© {new Date().getFullYear()}</span>
             <span aria-hidden style={{ opacity: 0.4 }}>·</span>
-            <span>Arc Testnet</span>
+            <span>Arc Mainnet</span>
             <span aria-hidden style={{ opacity: 0.4 }}>·</span>
             <span>USDC</span>
           </div>

@@ -104,7 +104,7 @@ function HeroBanner() {
         </h2>
 
         <p className="cp-hero-desc">
-          A quiet directory of independent shops on Arc Testnet — browse menus,
+          A quiet directory of independent shops on Arc Mainnet — browse menus,
           skip the terminal, and settle in seconds.
         </p>
 

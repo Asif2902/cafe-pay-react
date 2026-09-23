@@ -5,8 +5,7 @@ import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /// @title CafePay
 /// @notice Lets cafe/restaurant owners register a shop, list menu items,
-///         and accept USDC payments from customers. Owners pay a monthly
-///         subscription fee to keep their shop active.
+///         and take orders. Menu checkout and subscription renew are free (0 USDC).
 contract CafePay {
 
     // ===================== DATA STRUCTURES =====================
@@ -39,11 +38,11 @@ contract CafePay {
 
     // ===================== STATE =====================
 
-    // Hardcoded USDC token used for both item payments and subscription fees
+    // Hardcoded USDC token (kept for withdrawFees if any balance remains)
     IERC20 public constant usdcToken = IERC20(0x3600000000000000000000000000000000000000);
 
-    uint256 public constant MONTHLY_FEE = 5 * 10**6;       // 5 USDC (6 decimals)
-    uint256 public constant SUBSCRIPTION_PERIOD = 30 days;  // how long one payment covers
+    uint256 public constant MONTHLY_FEE = 0;                // renew is free
+    uint256 public constant SUBSCRIPTION_PERIOD = 30 days;  // how long one renew covers
     uint256 public constant FREE_TRIAL_PERIOD = 30 days;    // free access window after registering
 
     address public platformOwner; // receives subscription fees, can withdraw them
@@ -99,7 +98,6 @@ contract CafePay {
     function addItem(string memory _name, uint256 _price, bool _isFamous) external onlyShopOwner {
         require(isShopActive(msg.sender), "Subscription expired: pay the monthly fee to re-enable the shop");
         require(bytes(_name).length > 0, "Item name cannot be empty");
-        require(_price > 0, "Price must be greater than zero");
 
         uint256 itemId = shopMenus[msg.sender].length;
         shopMenus[msg.sender].push(MenuItem({
@@ -127,8 +125,7 @@ contract CafePay {
             require(_tableNumber > 0, "This item is famous: a table number is required to order it");
         }
 
-        bool success = usdcToken.transferFrom(msg.sender, _shopOwner, item.price);
-        require(success, "USDC transfer failed");
+        // Menu checkout is free — no USDC transferFrom
 
         orderCounter++;
         uint256 newOrderId = orderCounter;
@@ -154,11 +151,12 @@ contract CafePay {
 
     // ===================== SUBSCRIPTION =====================
 
-    /// @notice Shop owner pays 5 USDC to extend the shop's active period by 30 days.
-    ///         Caller must approve this contract for at least MONTHLY_FEE USDC first.
+    /// @notice Extends the shop's active period by 30 days. MONTHLY_FEE is 0 — no USDC.
     function payMonthlyFee() external onlyShopOwner {
-        bool success = usdcToken.transferFrom(msg.sender, address(this), MONTHLY_FEE);
-        require(success, "USDC payment failed");
+        if (MONTHLY_FEE > 0) {
+            bool success = usdcToken.transferFrom(msg.sender, address(this), MONTHLY_FEE);
+            require(success, "USDC payment failed");
+        }
 
         uint256 currentExpiry = shops[msg.sender].subscriptionExpiry;
         uint256 base = currentExpiry > block.timestamp ? currentExpiry : block.timestamp;

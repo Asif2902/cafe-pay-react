@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useAccount, useReadContract, useWriteContract } from 'wagmi'
+import { useAccount, useReadContract, useWriteContract, useSwitchChain } from 'wagmi'
 import { ethers } from 'ethers'
 import {
   X, Store, Upload, QrCode, Tag, Plus, Pencil, Trash2, ToggleLeft, ToggleRight,
@@ -22,6 +22,7 @@ import ImageUploadField from './ImageUploadField'
 import OwnerOrdersPanel from './OwnerOrdersPanel'
 import OwnerNotificationsPanel from './OwnerNotificationsPanel'
 import { useNewOrderSignal } from '../hooks/useOrders'
+import { payShopSubscription, subscriptionBusyLabel } from '../utils/subscription'
 
 function StatusPill({ ok, label, okLabel }) {
   return (
@@ -33,8 +34,9 @@ function StatusPill({ ok, label, okLabel }) {
 }
 
 function OwnerModal({ isOpen, onClose }) {
-  const { address } = useAccount()
+  const { address, chainId } = useAccount()
   const { writeContractAsync } = useWriteContract()
+  const { switchChainAsync } = useSwitchChain()
   const toast = useToast()
 
   const [menuItems, setMenuItems] = useState([])
@@ -154,7 +156,7 @@ function OwnerModal({ isOpen, onClose }) {
         args: [regShopName.trim()],
         chainId: arcTestnet.id,
       })
-      toast.success('Shop registered', 'Your shop is on Arc Testnet. You can add menu items now.')
+      toast.success('Shop registered', 'Your shop is on Arc Mainnet. You can add menu items now.')
       setRegShopName('')
       refetchShop()
     } catch (err) {
@@ -237,14 +239,14 @@ function OwnerModal({ isOpen, onClose }) {
     setIsSubmitting(true)
     setBusyAction('subscription')
     try {
-      await writeContractAsync({
-        address: CONTRACT_ADDRESS,
-        abi: ABI_CAFEPAY,
-        functionName: 'payMonthlyFee',
-        args: [],
-        chainId: arcTestnet.id,
+      await payShopSubscription({
+        ownerAddress: address,
+        chainId,
+        writeContractAsync,
+        switchChainAsync,
+        onStatus: setBusyAction,
       })
-      toast.success('Subscription renewed', 'Your shop is active for another 30 days.')
+      toast.success('Subscription renewed', 'Your shop is active for another 30 days. No USDC fee.')
       refetchSub()
     } catch (err) {
       toast.error('Subscription payment failed', err.shortMessage || err.reason || err.message)
@@ -252,7 +254,7 @@ function OwnerModal({ isOpen, onClose }) {
       setIsSubmitting(false)
       setBusyAction('')
     }
-  }, [address, writeContractAsync, refetchSub, toast])
+  }, [address, chainId, writeContractAsync, switchChainAsync, refetchSub, toast])
 
   const handleUpdateLogo = useCallback(async () => {
     if (!address) {
@@ -432,7 +434,7 @@ function OwnerModal({ isOpen, onClose }) {
             <div className="cp-owner-callout">
               <AlertCircle size={16} className="shrink-0 mt-0.5" />
               <p>
-                Register your shop on Arc Testnet to add menu items and accept USDC.
+                Register your shop on Arc Mainnet to add menu items and accept USDC.
                 Off-chain details (logos, taglines, photos) save to Turso + R2.
               </p>
             </div>
@@ -479,7 +481,7 @@ function OwnerModal({ isOpen, onClose }) {
                   Subscription
                 </h4>
                 <span className="text-[0.65rem]" style={{ color: 'var(--text-tertiary)' }}>
-                  5 USDC / 30 days
+                  Free / 30 days
                 </span>
               </div>
               {subData ? (
@@ -498,10 +500,10 @@ function OwnerModal({ isOpen, onClose }) {
                     disabled={isSubmitting}
                     className="cp-btn cp-btn-primary shrink-0"
                   >
-                    {busyAction === 'subscription'
+                    {subscriptionBusyLabel(busyAction)
                       ? <Loader2 size={14} className="animate-spin" />
                       : <Crown size={14} />}
-                    {busyAction === 'subscription' ? 'Renewing…' : 'Renew (5 USDC)'}
+                    {subscriptionBusyLabel(busyAction) || 'Renew (free)'}
                   </button>
                 </div>
               ) : (

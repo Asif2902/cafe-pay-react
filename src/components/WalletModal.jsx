@@ -69,7 +69,7 @@ export default function WalletModal() {
         return
       }
 
-      // Prefer connecting already on Arc Testnet
+      // Prefer connecting already on Arc Mainnet
       try {
         await connectAsync({ connector, chainId: arcTestnet.id })
       } catch {
@@ -80,7 +80,7 @@ export default function WalletModal() {
       try {
         await ensureArcChain()
       } catch {
-        setLocalError('Connected, but please switch to Arc Testnet to pay with USDC.')
+        setLocalError('Connected, but please switch to Arc Mainnet to pay with USDC.')
       }
 
       closeModal()
@@ -138,7 +138,7 @@ export default function WalletModal() {
                 Connect wallet
               </h2>
               <p className="text-xs mt-1 leading-relaxed text-pretty" style={{ color: 'var(--text-secondary)' }}>
-                We&apos;ll ask your wallet to use <strong style={{ color: 'var(--text-primary)' }}>Arc Testnet</strong> and show your <strong style={{ color: 'var(--text-primary)' }}>USDC</strong> balance for CafePay.
+                We&apos;ll ask your wallet to use <strong style={{ color: 'var(--text-primary)' }}>Arc Mainnet</strong> and show your <strong style={{ color: 'var(--text-primary)' }}>USDC</strong> balance for CafePay.
               </p>
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function WalletModal() {
           }}
         >
           <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'var(--color-success)' }} />
-          Network: Arc Testnet · Currency: USDC
+          Network: Arc Mainnet · Currency: USDC
         </div>
 
         <div className="space-y-2">

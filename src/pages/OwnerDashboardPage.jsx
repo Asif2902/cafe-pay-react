@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { useAccount, useReadContract, useWriteContract } from 'wagmi'
+import { useAccount, useReadContract, useWriteContract, useSwitchChain } from 'wagmi'
 import { ethers } from 'ethers'
 import {
   Store, Upload, QrCode, Tag, Plus, Pencil, Trash2, ToggleLeft, ToggleRight,
@@ -25,6 +25,7 @@ import OwnerOrderHistoryPanel from '../components/OwnerOrderHistoryPanel'
 import OwnerNotificationsPanel from '../components/OwnerNotificationsPanel'
 import { useNewOrderSignal, useOrderFeed, useNotifications } from '../hooks/useOrders'
 import { isActiveOrder, buildSalesSummary } from '../utils/orders'
+import { payShopSubscription, subscriptionBusyLabel } from '../utils/subscription'
 
 const NAV = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -61,7 +62,7 @@ function SubDurationBar({ active, secondsRemaining }) {
         </span>
         <span className="cp-dash-duration-text">
           {active
-            ? `${days}d ${hours}h remaining · 5 USDC / 30 days`
+            ? `${days}d ${hours}h remaining · free / 30 days`
             : 'Renew to keep the shop visible in the directory'}
         </span>
       </div>
@@ -73,8 +74,9 @@ function SubDurationBar({ active, secondsRemaining }) {
 }
 
 export default function OwnerDashboardPage({ onBack }) {
-  const { address, isConnected } = useAccount()
+  const { address, isConnected, chainId } = useAccount()
   const { writeContractAsync } = useWriteContract()
+  const { switchChainAsync } = useSwitchChain()
   const toast = useToast()
 
   const [section, setSection] = useState('overview')
@@ -213,7 +215,7 @@ export default function OwnerDashboardPage({ onBack }) {
         args: [regShopName.trim()],
         chainId: arcTestnet.id,
       })
-      toast.success('Shop registered', 'Your shop is on Arc Testnet. You can add menu items now.')
+      toast.success('Shop registered', 'Your shop is on Arc Mainnet. You can add menu items now.')
       setRegShopName('')
       refetchShop()
     } catch (err) {
@@ -295,14 +297,14 @@ export default function OwnerDashboardPage({ onBack }) {
     setIsSubmitting(true)
     setBusyAction('subscription')
     try {
-      await writeContractAsync({
-        address: CONTRACT_ADDRESS,
-        abi: ABI_CAFEPAY,
-        functionName: 'payMonthlyFee',
-        args: [],
-        chainId: arcTestnet.id,
+      await payShopSubscription({
+        ownerAddress: address,
+        chainId,
+        writeContractAsync,
+        switchChainAsync,
+        onStatus: setBusyAction,
       })
-      toast.success('Subscription renewed', 'Your shop is active for another 30 days.')
+      toast.success('Subscription renewed', 'Your shop is active for another 30 days. No USDC fee.')
       refetchSub()
     } catch (err) {
       toast.error('Subscription payment failed', err.shortMessage || err.reason || err.message)
@@ -310,7 +312,7 @@ export default function OwnerDashboardPage({ onBack }) {
       setIsSubmitting(false)
       setBusyAction('')
     }
-  }, [address, writeContractAsync, refetchSub, toast])
+  }, [address, chainId, writeContractAsync, switchChainAsync, refetchSub, toast])
 
   const handleUpdateLogo = useCallback(async () => {
     if (!address) {
@@ -491,7 +493,7 @@ export default function OwnerDashboardPage({ onBack }) {
           </button>
           <div className="min-w-0">
             <h2 className="font-display text-lg font-semibold truncate">Owner dashboard</h2>
-            <p className="text-xs truncate" style={{ color: 'var(--text-secondary)' }}>Register your shop on Arc Testnet</p>
+            <p className="text-xs truncate" style={{ color: 'var(--text-secondary)' }}>Register your shop on Arc Mainnet</p>
           </div>
         </div>
 
@@ -625,11 +627,14 @@ export default function OwnerDashboardPage({ onBack }) {
                         disabled={isSubmitting}
                         className="cp-btn cp-btn-primary"
                       >
-                        {busyAction === 'subscription'
+                        {subscriptionBusyLabel(busyAction)
                           ? <Loader2 size={14} className="animate-spin" />
                           : <Crown size={14} />}
-                        {busyAction === 'subscription' ? 'Renewing…' : 'Renew (5 USDC · +30 days)'}
+                        {subscriptionBusyLabel(busyAction) || 'Renew (free · +30 days)'}
                       </button>
+                      <p className="cp-field-hint" style={{ margin: 0, alignSelf: 'center' }}>
+                        Renew is free on Arc Mainnet. Wallet confirms the transaction — no USDC fee.
+                      </p>
                     </div>
                   </div>
                 ) : (

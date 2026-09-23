@@ -1,31 +1,36 @@
 import { http, createConfig, injected } from 'wagmi'
 import { defineChain } from 'viem'
 
-/** Arc Testnet — CafePay + USDC payments */
-export const arcTestnet = defineChain({
-  id: 0x4cef52,
-  name: 'Arc Testnet',
+/** Arc Mainnet — CafePay + USDC (chain ID 5042) */
+export const arcMainnet = defineChain({
+  id: 5042,
+  name: 'Arc Mainnet',
   nativeCurrency: { name: 'USDC', symbol: 'USDC', decimals: 18 },
   rpcUrls: {
     default: {
       http: [
-        'https://rpc.blockdaemon.testnet.arc.io',
-        'https://rpc.drpc.testnet.arc.io',
+        'https://rpc.mainnet.arc.io',
+        'https://rpc.blockdaemon.mainnet.arc.io',
+        'https://rpc.drpc.mainnet.arc.io',
       ],
     },
   },
   blockExplorers: {
-    default: { name: 'Arcscan', url: 'https://testnet.arcscan.app' },
+    default: { name: 'Arc Explorer', url: 'https://explorer.arc.io' },
   },
-  testnet: true,
+  testnet: false,
 })
 
+/** @deprecated Use arcMainnet — kept so existing imports keep working. */
+export const arcTestnet = arcMainnet
+
 export const ARC_RPC_URLS = [
-  'https://rpc.blockdaemon.testnet.arc.io',
-  'https://rpc.drpc.testnet.arc.io',
+  'https://rpc.mainnet.arc.io',
+  'https://rpc.blockdaemon.mainnet.arc.io',
+  'https://rpc.drpc.mainnet.arc.io',
 ]
 
-export const CONTRACT_ADDRESS = '0x7315a3321fb8935f51Bb6AB6fB51302B266eD5c4'
+export const CONTRACT_ADDRESS = '0xCA6c8cDC4a1ADB3677acA8577Fa8b64d2dacD4E4'
 
 /** CafePay contract hardcodes this USDC (6 decimals for menu prices). */
 export const USDC_ADDRESS = '0x3600000000000000000000000000000000000000'
@@ -320,10 +325,10 @@ export const ABI_ERC20_ETHERS = [
 ]
 
 export const config = createConfig({
-  chains: [arcTestnet],
+  chains: [arcMainnet],
   connectors: [injected({ shimDisconnect: true })],
   transports: {
-    [arcTestnet.id]: http(ARC_RPC_URLS[0], {
+    [arcMainnet.id]: http(ARC_RPC_URLS[0], {
       batch: true,
       retryCount: 2,
     }),

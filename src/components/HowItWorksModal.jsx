@@ -37,7 +37,7 @@ const STEPS = [
   {
     role: 'customer',
     title: 'Find a café',
-    caption: 'Open CafePay and browse local shops accepting USDC on Arc Testnet.',
+    caption: 'Open CafePay and browse local shops accepting USDC on Arc Mainnet.',
     icon: Store,
   },
   {
@@ -192,7 +192,7 @@ function SceneCustomerPay() {
           </div>
           <div className="cp-how-chain-mini cp-how-stagger-2">
             <ShieldCheck size={12} />
-            Arc Testnet
+            Arc Mainnet
           </div>
           <div className="cp-how-bill cp-how-stagger-3">
             <div><span>Pepperoni Pizza</span><span>5.75</span></div>
