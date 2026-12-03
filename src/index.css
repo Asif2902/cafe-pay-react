@@ -704,6 +704,36 @@ textarea {
   gap: 0.75rem;
 }
 
+.cp-brand-logo {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cp-brand-logo--header {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+
+@media (min-width: 640px) {
+  .cp-brand-logo--header {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+}
+
+.cp-brand-logo--footer {
+  width: 2rem;
+  height: 2rem;
+}
+
+.cp-brand-logo--sm {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
 /* ─── Hero ─── */
 .cp-hero {
   position: relative;

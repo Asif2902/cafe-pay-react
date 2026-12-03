@@ -2,9 +2,10 @@ import { useCallback, useEffect, useId, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   X, ChevronLeft, ChevronRight, Store, UtensilsCrossed, Wallet, Coins,
-  Receipt, CheckCircle2, MapPin, Coffee, ShieldCheck, Zap, Search, Star,
+  Receipt, CheckCircle2, MapPin, ShieldCheck, Zap, Search, Star,
   Table2, ChefHat, Bell, LayoutDashboard, History, Crown, ArrowRight,
 } from 'lucide-react'
+import BrandLogo from './BrandLogo'
 
 const FOOD = [
   {
@@ -96,7 +97,7 @@ function SceneCustomerBrowse() {
       <div className="cp-how-phone">
         <div className="cp-how-phone-notch" />
         <div className="cp-how-phone-bar">
-          <Coffee size={12} />
+          <BrandLogo className="cp-brand-logo--sm" />
           <span>CafePay</span>
         </div>
         <div className="cp-how-phone-search">

@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAccount, useDisconnect, useSwitchChain } from 'wagmi'
-import { Coffee, ChevronDown, Copy, Check, LogOut, Building2, Wallet, AlertTriangle } from 'lucide-react'
+import { ChevronDown, Copy, Check, LogOut, Building2, Wallet, AlertTriangle } from 'lucide-react'
 import { useWalletStore } from '../context/WalletStoreContext'
 import { arcTestnet } from '../config/wagmi'
 import { fetchWalletUsdcBalance } from '../utils/walletBalance'
 import NotificationBell from './NotificationBell'
+import BrandLogo from './BrandLogo'
 
 export default function Header({ onOpenOwnerModal }) {
   const { address, isConnected, chain, chainId } = useAccount()
@@ -95,14 +96,7 @@ export default function Header({ onOpenOwnerModal }) {
     <header className="cp-header">
       <div className="cp-container cp-header-inner">
         <a href="/" className="flex items-center gap-2.5 min-w-0 group" aria-label="CafePay Home">
-          <div
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-[0.7rem] flex items-center justify-center shrink-0 shadow-md transition-transform group-hover:scale-[1.03]"
-            style={{
-              background: 'linear-gradient(160deg, oklch(0.62 0.11 50), oklch(0.38 0.08 38))',
-            }}
-          >
-            <Coffee size={18} strokeWidth={2.25} style={{ color: 'oklch(0.97 0.02 85)' }} />
-          </div>
+          <BrandLogo className="cp-brand-logo--header transition-transform group-hover:scale-[1.03]" />
           <div className="min-w-0">
             <h1
               className="font-display text-[0.95rem] sm:text-[1.05rem] font-semibold tracking-tight truncate"

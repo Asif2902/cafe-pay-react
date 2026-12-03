@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { Coffee } from 'lucide-react'
+import BrandLogo from './BrandLogo'
 
 function Footer() {
   return (
@@ -10,14 +10,7 @@ function Footer() {
       <div className="cp-container py-7 sm:py-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-              style={{
-                background: 'oklch(0.55 0.1 50 / 0.14)',
-              }}
-            >
-              <Coffee size={14} style={{ color: 'var(--color-brand-400)' }} />
-            </div>
+            <BrandLogo className="cp-brand-logo--footer mt-0.5" />
             <div>
               <p className="font-display text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                 CafePay
